@@ -18,8 +18,8 @@ A clean, beginner-friendly, end-to-end Machine Learning, Deep Learning, and Hybr
 | [`02_modeling_and_evaluation.ipynb`](./02_modeling_and_evaluation.ipynb) | **Notebook 2:** Trains & hyperparameter-tunes **15 classic models** (5 ML + 5 PyTorch DL + 5 Hybrid), builds the master leaderboard with `Accuracy (%)`, diagnostic plots, and **SHAP** explainability. |
 | [`processed_data/`](./processed_data/) | Saved NumPy arrays (`processed_ev_data.npz`), `scaler.joblib`, `pca_model.joblib`, and `consensus_features.json`. |
 | [`PROJECT_REPORT.md`](./PROJECT_REPORT.md) | Full technical engineering report with methodology, verified results, and findings. |
-| [`EV_Predictive_Maintenance_Presentation.pptx`](./EV_Predictive_Maintenance_Presentation.pptx) | 12-slide presentation deck ready for viva / submission. |
-| [`PRESENTATION_SLIDES.md`](./PRESENTATION_SLIDES.md) | Markdown outline matching all 12 PowerPoint slides. |
+| [`EV_Predictive_Maintenance_Presentation.pptx`](./EV_Predictive_Maintenance_Presentation.pptx) | 10-slide 1960s Swiss Poster ('Basel' theme) presentation deck ready for viva / submission. |
+| [`PRESENTATION_SLIDES.md`](./PRESENTATION_SLIDES.md) | Markdown outline matching all 10 Basel PowerPoint slides. |
 | [`app.py`](./app.py) | FastAPI backend loading saved PyTorch **Bi-LSTM**, **LightGBM**, scalers, test battery traces, and SHAP drivers for real-time inference. |
 | [`frontend/index.html`](./frontend/index.html) | Interactive single-page **EV Battery RUL Web Dashboard** (Live RUL Simulator, Live Battery Replay, Leaderboard, All 15 Consensus Features). |
 | [`streamlit_app.py`](./streamlit_app.py) | Cloud-ready **Streamlit** Web App (`streamlit run streamlit_app.py`) using portable NumPy **Bi-LSTM** inference, Plotly gauges, and interactive explorer. |
