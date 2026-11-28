@@ -1,6 +1,8 @@
-# Local environments and generated caches
-.venv/
-.keras/
-.matplotlib/
-.DS_Store
+# Unused 89 MB raw synthetic CSV (excluded so GitHub push & Streamlit Cloud stay under 5 MB)
+EV_Predictive_Maintenance_Dataset_15min.csv
 
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
+catboost_info/

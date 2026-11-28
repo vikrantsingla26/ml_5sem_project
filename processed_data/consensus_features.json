@@ -1,0 +1,20 @@
+{
+  "consensus_features": [
+    "Time at 4.15V (s)_Mean15",
+    "Discharge Time (s)_Mean15",
+    "Max. Voltage Dischar. (V)_Mean15",
+    "Discharge Time (s)",
+    "Charging time (s)",
+    "Discharge Time (s)_Mean5",
+    "Max. Voltage Dischar. (V)_Mean5",
+    "Decrement 3.6-3.4V (s)_Mean15",
+    "Time at 4.15V (s)_Mean5",
+    "Max. Voltage Dischar. (V)_Std5",
+    "Voltage_Range_V",
+    "Decrement 3.6-3.4V (s)_Mean5",
+    "Time constant current (s)",
+    "Min. Voltage Charg. (V)",
+    "Discharge Time (s)_Std5"
+  ],
+  "pca_components": 5
+}

@@ -1,0 +1,125 @@
+{
+  "scaler_features": [
+    "Discharge Time (s)",
+    "Decrement 3.6-3.4V (s)",
+    "Max. Voltage Dischar. (V)",
+    "Min. Voltage Charg. (V)",
+    "Time at 4.15V (s)",
+    "Time constant current (s)",
+    "Charging time (s)",
+    "Voltage_Range_V",
+    "Discharge_Charge_Ratio",
+    "CC_Fraction",
+    "High_V_Fraction",
+    "Discharge Time (s)_Mean5",
+    "Discharge Time (s)_Mean15",
+    "Discharge Time (s)_Std5",
+    "Decrement 3.6-3.4V (s)_Mean5",
+    "Decrement 3.6-3.4V (s)_Mean15",
+    "Decrement 3.6-3.4V (s)_Std5",
+    "Max. Voltage Dischar. (V)_Mean5",
+    "Max. Voltage Dischar. (V)_Mean15",
+    "Max. Voltage Dischar. (V)_Std5",
+    "Time at 4.15V (s)_Mean5",
+    "Time at 4.15V (s)_Mean15",
+    "Time at 4.15V (s)_Std5"
+  ],
+  "scaler_mean": [
+    1566.9422404015988,
+    475.0181479484809,
+    3.9068443804034585,
+    3.577397043785442,
+    3021.670896900239,
+    3866.7915134331133,
+    8308.43297573673,
+    0.3294473366180162,
+    0.18635989706607684,
+    0.4563681874935621,
+    0.3553055782376599,
+    1568.8264026680301,
+    1578.1202826143133,
+    46.13522820680861,
+    475.94012711901286,
+    479.6065905312184,
+    16.902071245491047,
+    3.9066899770691954,
+    3.9077476026403537,
+    0.010186254990972634,
+    3025.1356799301166,
+    3044.162491943099,
+    158.2981034138541
+  ],
+  "scaler_scale": [
+    461.9370772809726,
+    189.75910399632087,
+    0.08215101237664289,
+    0.12204520321722738,
+    1340.8812605944177,
+    1484.9056394081776,
+    668.4143202568767,
+    0.19343058983800607,
+    0.045825579822500136,
+    0.14783592856466954,
+    0.13698490833528376,
+    437.40808069235476,
+    439.4871151670483,
+    161.6890851228406,
+    181.85323516158886,
+    183.32356189283067,
+    60.984995435454195,
+    0.07616865678644916,
+    0.0752886453717118,
+    0.03455727422443733,
+    1259.9589547832604,
+    1249.9085014460177,
+    475.79070403461236
+  ],
+  "consensus_features": [
+    "Time at 4.15V (s)_Mean15",
+    "Discharge Time (s)_Mean15",
+    "Max. Voltage Dischar. (V)_Mean15",
+    "Discharge Time (s)",
+    "Charging time (s)",
+    "Discharge Time (s)_Mean5",
+    "Max. Voltage Dischar. (V)_Mean5",
+    "Decrement 3.6-3.4V (s)_Mean15",
+    "Time at 4.15V (s)_Mean5",
+    "Max. Voltage Dischar. (V)_Std5",
+    "Voltage_Range_V",
+    "Decrement 3.6-3.4V (s)_Mean5",
+    "Time constant current (s)",
+    "Min. Voltage Charg. (V)",
+    "Discharge Time (s)_Std5"
+  ],
+  "pca_components": 5,
+  "iqr_bounds": {
+    "Discharge Time (s)": [
+      37.35,
+      3041.75
+    ],
+    "Decrement 3.6-3.4V (s)": [
+      -110.075143,
+      1033.744286
+    ],
+    "Max. Voltage Dischar. (V)": [
+      3.6495,
+      4.1655
+    ],
+    "Min. Voltage Charg. (V)": [
+      3.22,
+      3.932
+    ],
+    "Time at 4.15V (s)": [
+      -1632.78,
+      7543.468
+    ],
+    "Time constant current (s)": [
+      -1251.53,
+      8828.23
+    ],
+    "Charging time (s)": [
+      6425.21,
+      10172.57
+    ]
+  }
+}

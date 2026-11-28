@@ -1,0 +1,62 @@
+[
+  {
+    "Feature":"Discharge Time (s)_Mean15",
+    "Mean |SHAP| (Cycles)":118.4676281852
+  },
+  {
+    "Feature":"Time at 4.15V (s)_Mean15",
+    "Mean |SHAP| (Cycles)":61.0770482722
+  },
+  {
+    "Feature":"Discharge Time (s)",
+    "Mean |SHAP| (Cycles)":50.2593900864
+  },
+  {
+    "Feature":"Max. Voltage Dischar. (V)_Mean15",
+    "Mean |SHAP| (Cycles)":42.1483234258
+  },
+  {
+    "Feature":"Max. Voltage Dischar. (V)_Mean5",
+    "Mean |SHAP| (Cycles)":7.9251638754
+  },
+  {
+    "Feature":"Charging time (s)",
+    "Mean |SHAP| (Cycles)":7.3166185759
+  },
+  {
+    "Feature":"Decrement 3.6-3.4V (s)_Mean15",
+    "Mean |SHAP| (Cycles)":3.85880842
+  },
+  {
+    "Feature":"Min. Voltage Charg. (V)",
+    "Mean |SHAP| (Cycles)":2.2761142046
+  },
+  {
+    "Feature":"Time constant current (s)",
+    "Mean |SHAP| (Cycles)":1.7058358751
+  },
+  {
+    "Feature":"Discharge Time (s)_Std5",
+    "Mean |SHAP| (Cycles)":1.4320085157
+  },
+  {
+    "Feature":"Discharge Time (s)_Mean5",
+    "Mean |SHAP| (Cycles)":1.3190799746
+  },
+  {
+    "Feature":"Max. Voltage Dischar. (V)_Std5",
+    "Mean |SHAP| (Cycles)":0.9234901469
+  },
+  {
+    "Feature":"Voltage_Range_V",
+    "Mean |SHAP| (Cycles)":0.7175414611
+  },
+  {
+    "Feature":"Decrement 3.6-3.4V (s)_Mean5",
+    "Mean |SHAP| (Cycles)":0.0745650288
+  },
+  {
+    "Feature":"Time at 4.15V (s)_Mean5",
+    "Mean |SHAP| (Cycles)":0.0393663233
+  }
+]

@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EV Battery Predictive Maintenance &amp; RUL Dashboard</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --navy: #0b1324;
+      --navy-2: #162238;
+      --slate: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --teal: #0d9488;
+      --teal-bright: #14b8a6;
+      --teal-soft: #ccfbf1;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --shadow: 0 8px 28px rgba(11, 19, 36, 0.06);
+      --radius: 1rem;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .topbar {
+      background: radial-gradient(circle at top right, #134e4a 0%, #0f172a 42%, #0b1324 100%);
+      color: #fff;
+      padding: 1.45rem 2rem 1.35rem;
+      border-bottom: 3px solid var(--teal-bright);
+    }
+    .topbar-inner { max-width: 1360px; margin: 0 auto; }
+    .eyebrow-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.45rem;
+    }
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #5eead4;
+      font-weight: 700;
+    }
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+    .live-dot span {
+      width: 8px; height: 8px;
+      background: #2dd4bf;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #2dd4bf;
+    }
+    .hero-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .hero-title { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
+    .hero-sub { color: #cbd5e1; font-size: 0.88rem; margin-top: 0.25rem; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .pill {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 0.42rem 0.82rem;
+      border-radius: 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+    .pill strong { color: #5eead4; }
+
+    /* Navigation tabs (wrap nicely on narrow screens too) */
+    .nav-wrap {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .nav {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.65rem 2rem;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--slate);
+      padding: 0.55rem 1rem;
+      border-radius: 0.6rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { background: var(--surface-soft); color: var(--navy); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Layout */
+    .container { max-width: 1360px; margin: 1.4rem auto 3rem; padding: 0 2rem; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: 1.12fr 1fr; gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    @media (max-width: 1020px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .nav, .container, .topbar { padding-left: 1rem; padding-right: 1rem; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 1.04rem; font-weight: 800; color: var(--navy); margin-bottom: 0.2rem; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.95rem; }
+
+    /* Info / Clarification Banner */
+    .callout {
+      background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+      border: 1px solid #bae6fd;
+      border-left: 4px solid var(--teal);
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.05rem;
+      font-size: 0.83rem;
+      color: #0f172a;
+      margin-bottom: 1.15rem;
+    }
+    .callout strong { color: #0f766e; }
+
+    /* Presets & Buttons */
+    .preset-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .preset-btn {
+      padding: 0.45rem 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover { border-color: var(--teal); background: #f0fdfa; transform: translateY(-1px); }
+    .preset-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    /* Sliders */
+    .slider-item { margin-bottom: 0.75rem; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.81rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+    .slider-val {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      color: var(--blue);
+      font-weight: 800;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 0.65rem;
+      padding: 0.82rem 1rem;
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      border: none;
+      border-radius: 0.7rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .primary-btn:hover { opacity: 0.94; transform: translateY(-1px); }
+
+    /* Accordion / Advanced 15 features */
+    .sub-box {
+      margin-top: 0.9rem;
+      padding: 0.9rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+    }
+    .sub-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate);
+      margin-bottom: 0.6rem;
+    }
+
+    /* Radial KPI Hero */
+    .kpi-stage {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 0.9rem;
+      padding: 1.2rem 1.3rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 560px) { .kpi-stage { flex-direction: column; text-align: center; } }
+    .ring-wrap { position: relative; width: 126px; height: 126px; flex-shrink: 0; }
+    .ring-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .ring-pct { font-size: 1.45rem; font-weight: 800; color: #fff; line-height: 1.1; }
+    .ring-lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; font-weight: 700; }
+
+    .kpi-big { font-size: 2.15rem; font-weight: 800; line-height: 1.1; margin: 0.15rem 0 0.35rem; }
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .badge-healthy { background: #14b8a6; color: #042f2e; }
+    .badge-warning { background: #fbbf24; color: #451a03; }
+    .badge-critical { background: #f87171; color: #450a0a; }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    .mini-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+      padding: 0.75rem 0.9rem;
+    }
+    .mini-box .lbl { font-size: 0.73rem; color: var(--muted); font-weight: 700; }
+    .mini-box .num { font-size: 1.15rem; font-weight: 800; color: var(--navy); margin-top: 0.1rem; }
+
+    /* Progress Bars */
+    .bar-row { margin-bottom: 0.58rem; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.77rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .bar-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 0.62rem 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td { padding: 0.55rem 0.72rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr.rank-1 { background: #f0fdfa; font-weight: 600; }
+    .tag {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 0.4rem;
+      font-size: 0.71rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tag-dl { background: #ffedd5; color: #c2410c; }
+    .tag-hyb { background: #dcfce7; color: #15803d; }
+    .tag-ml { background: #e0f2fe; color: #0369a1; }
+    .tag-r15 { background: #ccfbf1; color: #0f766e; }
+    .tag-r5 { background: #e0f2fe; color: #0369a1; }
+    .tag-ratio { background: #fef3c7; color: #b45309; }
+    .tag-raw { background: #e2e8f0; color: #334155; }
+
+    /* Filter Pills */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .filter-btn {
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+    /* Charts & Tooltip */
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.75rem;
+    }
+    .svg-tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.55rem;
+      font-size: 0.75rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      z-index: 10;
+    }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 1.15rem; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.35rem; }
+
+    .funnel-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 960px) { .funnel-grid { grid-template-columns: 1fr; } }
+    .step-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--teal);
+      border-radius: 0.85rem;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .step-num { font-size: 0.72rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em; }
+    .step-card h4 { font-size: 0.95rem; margin: 0.25rem 0 0.35rem; color: var(--navy); }
+    .step-card p { font-size: 0.79rem; color: var(--slate); }
+
+    .feature-input {
+      width: 95px;
+      padding: 0.28rem 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.79rem;
+      color: var(--navy);
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="eyebrow-row">
+        <span class="eyebrow">EV Battery Predictive Maintenance &amp; Prognostics Console</span>
+        <span class="live-dot"><span></span> PyTorch Bi-LSTM + LightGBM Ready</span>
+      </div>
+      <div class="hero-row">
+        <div>
+          <h1 class="hero-title">EV Battery Remaining Useful Life (RUL) Studio</h1>
+          <p class="hero-sub">HNEI 18650 NMC-LCO Dataset (15,064 cycles across 14 cells) &bull; 7 Raw Sensors &rarr; 23 Engineered &rarr; 15 Consensus Model Features</p>
+        </div>
+        <div class="hero-pills">
+          <div class="pill">Champion: <strong>Bi-LSTM</strong></div>
+          <div class="pill">Accuracy: <strong>97.87%</strong></div>
+          <div class="pill">R&sup2;: <strong>0.9946</strong></div>
+          <div class="pill">RMSE: <strong>23.58 cyc (2.13%)</strong></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-wrap">
+    <nav class="nav" role="tablist">
+      <button class="tab-btn active" data-tab="tab-predict">1. Live RUL Predictor (All 15 Features)</button>
+      <button class="tab-btn" data-tab="tab-tracker">2. Live Battery Replay &amp; Tracker</button>
+      <button class="tab-btn" data-tab="tab-leaderboard">3. 15-Model Leaderboard &amp; Chart</button>
+      <button class="tab-btn" data-tab="tab-pipeline">4. Why 7 Sensors &rarr; 15 Features &amp; SHAP</button>
+    </nav>
+  </div>
+
+  <main class="container">
+    <!-- TAB 1: LIVE PREDICTOR -->
+    <section id="tab-predict" class="tab-panel active">
+      <div class="callout">
+        <strong>How Your Inputs Work (7 Sensors &rarr; 15 Active Model Features):</strong>
+        The battery tester records <strong>7 raw measurements</strong> per cycle. From those 7 sensors, Notebook 1 automatically computes voltage spread, charge/discharge ratios, and rolling 5- &amp; 15-cycle aging trends (<strong>23 features total</strong>) and feeds the <strong>Top 15 Consensus Features</strong> (seen live on the right) into <strong>Bi-LSTM</strong> &amp; <strong>LightGBM</strong>!
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">Step A: Physical BMS Sensor Inputs (7 Base Channels)</h2>
+          <p class="card-sub">Adjust the 7 measured sensors or pick a real unseen test preset from Battery 9.</p>
+
+          <div class="preset-row" id="preset-buttons"></div>
+          <div id="sliders-container"></div>
+
+          <div class="sub-box">
+            <div class="sub-title">Step B: Multi-Cycle Aging Context (Drives <code>_Mean15</code>, <code>_Mean5</code>, <code>_Std5</code>)</div>
+            <div class="slider-item">
+              <div class="slider-head">
+                <span>15-Cycle Baseline Drift (%) — compares current cycle vs past 15 cycles</span>
+                <span class="slider-val" id="val-drift">+1.0%</span>
+              </div>
+              <input type="range" id="in-drift" min="-10" max="10" step="0.5" value="1.0" />
+            </div>
+            <div class="slider-item" style="margin-bottom:0">
+              <div class="slider-head">
+                <span>5-Cycle Discharge Instability (_Std5 s)</span>
+                <span class="slider-val" id="val-djitter">18.0</span>
+              </div>
+              <input type="range" id="in-djitter" min="0" max="120" step="1" value="18" />
+            </div>
+          </div>
+
+          <button id="predict-btn" class="primary-btn">Run Live Prediction (All 15 Consensus Features)</button>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:1.1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+              <h2 class="card-title" style="margin-bottom:0">Step C: Real-Time RUL Output</h2>
+              <span style="font-size:0.75rem;color:var(--muted);font-weight:600" id="pred-mode-sub">Auto-expanded to 15 consensus features</span>
+            </div>
+
+            <div class="kpi-stage" style="margin-top:0.85rem;">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 120 120" width="126" height="126">
+                  <defs>
+                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#2dd4bf"/>
+                      <stop offset="100%" stop-color="#38bdf8"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="11"/>
+                  <circle id="ring-arc" cx="60" cy="60" r="50" fill="none" stroke="url(#ringGrad)" stroke-width="11"
+                    stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"
+                    transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 0.4s ease"/>
+                </svg>
+                <div class="ring-center">
+                  <div class="ring-pct" id="res-soh">--%</div>
+                  <div class="ring-lbl">Life Left</div>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;font-weight:700;">Champion Bi-LSTM Prediction</div>
+                <div class="kpi-big"><span id="res-bilstm">--</span> <span style="font-size:1rem;color:#cbd5e1;font-weight:600">cycles left</span></div>
+                <span id="res-status" class="status-badge badge-healthy">Loading...</span>
+                <p id="res-advice" style="font-size:0.79rem;color:#cbd5e1;margin-top:0.45rem"></p>
+              </div>
+            </div>
+
+            <div class="mini-stats">
+              <div class="mini-box">
+                <div class="lbl">LightGBM Baseline</div>
+                <div class="num" id="res-lgbm">--</div>
+              </div>
+              <div class="mini-box" id="actual-box" style="display:none;">
+                <div class="lbl">True Unseen RUL</div>
+                <div class="num" id="res-actual" style="color:var(--teal)">--</div>
+              </div>
+              <div class="mini-box">
+                <div class="lbl">Voltage Range (V)</div>
+                <div class="num" id="ratio-vrange">--</div>
+              </div>
+              <div class="mini-box">
+                <div class="lbl">Discharge / Charge Ratio</div>
+                <div class="num" id="ratio-dc">--</div>
+              </div>
+            </div>
+
+            <h3 style="font-size:0.84rem;font-weight:800;margin-bottom:0.45rem;">Top Active Contributors in This Prediction</h3>
+            <div id="local-drivers"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FULL 15 ACTIVE FEATURES PANEL -->
+      <div class="card" style="margin-top:1.25rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.8rem;">
+          <div>
+            <h2 class="card-title">All 15 Consensus Model Features Sent to Bi-LSTM &amp; LightGBM</h2>
+            <p class="card-sub" style="margin-bottom:0">Inspect or directly override any of the 15 features below — proving why the model depends on all 15 engineered &amp; rolling channels, not just 7.</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <label style="font-size:0.8rem;font-weight:700;display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
+              <input type="checkbox" id="edit-15-toggle" /> Unlock Direct 15-Feature Editing
+            </label>
+            <button id="apply-15-btn" class="preset-btn" style="display:none;background:var(--navy);color:#fff;">Predict With Custom 15 Features</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Consensus Feature Name</th>
+                <th>Feature Family</th>
+                <th>Current Physical Value</th>
+                <th>Standardized z-Score</th>
+                <th>Global SHAP Weight</th>
+              </tr>
+            </thead>
+            <tbody id="active-15-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: UNSEEN BATTERY REPLAY & TRACKER -->
+    <section id="tab-tracker" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;">
+          <div>
+            <h2 class="card-title">Live Battery Aging Replay &amp; Unseen Cell Tracking</h2>
+            <p class="card-sub" style="margin-bottom:0">Press Play to watch actual vs. predicted Remaining Useful Life evolve cycle-by-cycle on completely unseen EV batteries.</p>
+          </div>
+          <div class="filter-row">
+            <button class="filter-btn active" data-bat="9">Unseen Battery 9</button>
+            <button class="filter-btn" data-bat="13">Unseen Battery 13</button>
+            <button class="preset-btn" id="replay-btn" style="background:var(--navy);color:#fff;">&#9654; Play Live Replay</button>
+          </div>
+        </div>
+
+        <div class="legend-row">
+          <span><span class="dot" style="background:#0f172a"></span>Actual RUL (Ground Truth)</span>
+          <span><span class="dot" style="background:#0d9488"></span>Bi-LSTM Predicted (<span id="trace-rmse">--</span> cycles RMSE)</span>
+          <span><span class="dot" style="background:#d97706"></span>LightGBM Predicted (<span id="trace-lgb-rmse">--</span> cycles RMSE)</span>
+        </div>
+
+        <div class="svg-wrap" id="trace-container">
+          <div id="trace-tooltip" class="svg-tooltip"></div>
+          <svg id="trace-svg" viewBox="0 0 940 330" width="100%" height="310"></svg>
+        </div>
+
+        <div style="margin-top:1rem;padding:1rem;background:var(--surface-soft);border:1px solid var(--border);border-radius:0.8rem;">
+          <div class="slider-head">
+            <span>Cycle Progress Slider (Hover chart or drag handle)</span>
+            <span class="slider-val" id="cycle-readout">Cycle 8</span>
+          </div>
+          <input type="range" id="cycle-scrubber" min="0" max="100" value="40" />
+          <div class="grid-4" style="margin-top:0.8rem;">
+            <div class="mini-box"><div class="lbl">Actual Remaining Cycles</div><div class="num" id="trk-actual">--</div></div>
+            <div class="mini-box"><div class="lbl">Bi-LSTM Prediction</div><div class="num" id="trk-bilstm" style="color:var(--teal)">--</div></div>
+            <div class="mini-box"><div class="lbl">LightGBM Prediction</div><div class="num" id="trk-lgbm" style="color:var(--amber)">--</div></div>
+            <div style="display:flex;align-items:center;">
+              <button id="load-cycle-btn" class="primary-btn" style="margin-top:0;font-size:0.82rem;padding:0.72rem;">Inspect All 15 Features &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LEADERBOARD & BAR CHART -->
+    <section id="tab-leaderboard" class="tab-panel">
+      <div class="callout">
+        <strong>Understanding RMSE vs. Accuracy:</strong> RMSE is measured in <strong>battery cycles</strong> (lifespan 0&ndash;1,113 cycles), <strong>NOT percent (%)</strong>!
+        Champion <strong>Bi-LSTM</strong> gets <code>RMSE = 23.58 cycles</code>, which equals only <strong><code>2.13%</code> error (<code>97.87%</code> Accuracy)</strong>.
+      </div>
+
+      <div class="card" style="margin-bottom:1.15rem;">
+        <h2 class="card-title">RMSE Comparison Across All 15 Tuned Models (Lower Cycles = Better)</h2>
+        <p class="card-sub">Visual comparison colored by paradigm: Deep Learning (orange), Hybrid ML+DL (green), Traditional ML (blue).</p>
+        <div id="lb-bars"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.85rem;">
+          <div>
+            <h2 class="card-title">Master Benchmark Table (15 Classic Tuned Models)</h2>
+            <p class="card-sub" style="margin-bottom:0">All 15 models evaluated on identical unseen 8-cycle windows (2,137 test cycles).</p>
+          </div>
+          <div class="filter-row" id="lb-filters">
+            <button class="filter-btn active" data-p="All">All (15)</button>
+            <button class="filter-btn" data-p="Deep Learning">Deep Learning (5)</button>
+            <button class="filter-btn" data-p="Hybrid ML+DL">Hybrid ML+DL (5)</button>
+            <button class="filter-btn" data-p="Traditional ML">Traditional ML (5)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Model</th>
+                <th>Paradigm</th>
+                <th>RMSE (Cycles)</th>
+                <th>Error (NRMSE %)</th>
+                <th>Accuracy (%)</th>
+                <th>MAE</th>
+                <th>R&sup2; Score</th>
+                <th>Time</th>
+                <th>Best Hyperparameters</th>
+              </tr>
+            </thead>
+            <tbody id="lb-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WHY 7 -> 15 FEATURES & SHAP -->
+    <section id="tab-pipeline" class="tab-panel">
+      <div class="callout">
+        <strong>Why Did Notebook 1 Start With 7 Columns and End With 15 Model Features?</strong><br/>
+        <code>Battery_RUL.csv</code> only contains <strong>7 raw physical sensor columns</strong> (+ <code>Cycle_Index</code> and target <code>RUL</code>; we exclude <code>Cycle_Index</code> to avoid target leakage).
+        From those 7 base measurements, Notebook 1 engineers <strong>16 new features</strong> (4 ratios + 12 causal rolling 5/15-cycle means &amp; stds = <strong>23 total features</strong>), then runs <strong>4 selection methods</strong> to keep the <strong>Top 15 Consensus Features</strong>!
+      </div>
+
+      <div class="funnel-grid">
+        <div class="step-card">
+          <div class="step-num">Stage 1 &bull; Raw Telemetry</div>
+          <h4>7 Measured Physical Sensors</h4>
+          <p><code>Discharge Time</code>, <code>Decrement 3.6-3.4V</code>, <code>Max V</code>, <code>Min V</code>, <code>Time at 4.15V</code>, <code>CC Time</code>, <code>Charging Time</code>. Zero missing/duplicate rows; split strictly by unseen batteries.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Stage 2 &bull; Feature Engineering</div>
+          <h4>7 Sensors &rarr; 23 Features</h4>
+          <p>Added 4 physical ratios (<code>Voltage_Range_V</code>, <code>Discharge_Charge_Ratio</code>, <code>CC_Fraction</code>, <code>High_V_Fraction</code>) + 12 causal backward 5- &amp; 15-cycle rolling trends.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Stage 3 &bull; 4 Selection Methods</div>
+          <h4>Top 15 Consensus Features</h4>
+          <p>Combined PCA (5 comps for 95% var) + Mutual Info + RFE (Ridge) + Random Forest &amp; Lasso L1 rankings (fitted Train-only) to pick the best 15 channels.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Stage 4 &bull; Champion Inference</div>
+          <h4>(N, 8, 15) Window &rarr; Bi-LSTM</h4>
+          <p>Every model sees the Top 15 features over 8 consecutive cycles, achieving <code>97.87%</code> Accuracy (<code>RMSE = 23.58</code> cycles, <code>R&sup2; = 0.9946</code>).</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Global Feature Importance Across All 15 Features (SHAP TreeExplainer on LightGBM)</h2>
+        <p class="card-sub">Average prediction impact in RUL cycles — rolling 15-cycle features rank #1 because smoothing removes single-cycle tester noise.</p>
+        <div id="shap-bars"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SLIDER_SPECS = [
+      { key: "discharge_time", label: "Discharge Time (s)", min: 50, max: 3040, step: 1, val: 2192.19 },
+      { key: "decrement_36_34", label: "Decrement 3.6–3.4V (s)", min: 10, max: 1030, step: 0.5, val: 813.59 },
+      { key: "max_voltage_dischar", label: "Max. Voltage Dischar. (V)", min: 3.65, max: 4.17, step: 0.002, val: 4.041 },
+      { key: "min_voltage_charg", label: "Min. Voltage Charg. (V)", min: 3.22, max: 3.93, step: 0.002, val: 3.390 },
+      { key: "time_at_415v", label: "Time at 4.15V (s)", min: 100, max: 7500, step: 5, val: 5013.41 },
+      { key: "time_constant_current", label: "Time Constant Current (s)", min: 50, max: 8800, step: 5, val: 5993.41 },
+      { key: "charging_time", label: "Charging Time (s)", min: 6430, max: 10170, step: 5, val: 9179.09 },
+    ];
+
+    let overviewData = null;
+    let activeTrace = null;
+    let exactContext = { battery_id: null, window_index: null };
+    let replayTimer = null;
+
+    // Navigation Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Build 7 Sliders
+    const sliderWrap = document.getElementById("sliders-container");
+    SLIDER_SPECS.forEach((s) => {
+      const div = document.createElement("div");
+      div.className = "slider-item";
+      div.innerHTML = `
+        <div class="slider-head">
+          <span>${s.label}</span>
+          <span class="slider-val" id="val-${s.key}">${s.val}</span>
+        </div>
+        <input type="range" id="in-${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}">
+      `;
+      sliderWrap.appendChild(div);
+      div.querySelector("input").addEventListener("input", (e) => {
+        document.getElementById(`val-${s.key}`).textContent = e.target.value;
+        exactContext = { battery_id: null, window_index: null };
+      });
+    });
+
+    document.getElementById("in-drift").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      document.getElementById("val-drift").textContent = `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+      exactContext = { battery_id: null, window_index: null };
+    });
+    document.getElementById("in-djitter").addEventListener("input", (e) => {
+      document.getElementById("val-djitter").textContent = parseFloat(e.target.value).toFixed(1);
+      exactContext = { battery_id: null, window_index: null };
+    });
+
+    function setSliders(vals) {
+      SLIDER_SPECS.forEach((s) => {
+        if (vals[s.key] !== undefined) {
+          const el = document.getElementById(`in-${s.key}`);
+          el.value = vals[s.key];
+          document.getElementById(`val-${s.key}`).textContent = Number(vals[s.key]).toFixed(s.step < 1 ? 3 : 1);
+        }
+      });
+      if (vals.history_offset_pct !== undefined) {
+        document.getElementById("in-drift").value = vals.history_offset_pct;
+        document.getElementById("val-drift").textContent = `${vals.history_offset_pct >= 0 ? "+" : ""}${vals.history_offset_pct.toFixed(1)}%`;
+      }
+      if (vals.discharge_jitter !== undefined) {
+        document.getElementById("in-djitter").value = vals.discharge_jitter;
+        document.getElementById("val-djitter").textContent = vals.discharge_jitter.toFixed(1);
+      }
+    }
+
+    const editToggle = document.getElementById("edit-15-toggle");
+    const apply15Btn = document.getElementById("apply-15-btn");
+    editToggle.addEventListener("change", () => {
+      apply15Btn.style.display = editToggle.checked ? "inline-block" : "none";
+      document.querySelectorAll(".feature-input").forEach((inp) => {
+        inp.disabled = !editToggle.checked;
+      });
+    });
+
+    function render15FeaturesTable(items) {
+      const editable = editToggle.checked;
+      document.getElementById("active-15-body").innerHTML = items
+        .map((it, i) => {
+          const famCls = it.family.includes("15-Cycle") ? "tag-r15" : (it.family.includes("5-Cycle") ? "tag-r5" : (it.family.includes("Ratio") ? "tag-ratio" : "tag-raw"));
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td><strong>${it.feature}</strong></td>
+              <td><span class="tag ${famCls}">${it.family}</span></td>
+              <td><input class="feature-input" data-fname="${it.feature}" type="number" step="any" value="${it.value}" ${editable ? "" : "disabled"} /></td>
+              <td><code>${it.z_score >= 0 ? "+" : ""}${it.z_score.toFixed(2)}</code></td>
+              <td><strong>${it.importance.toFixed(2)} cyc</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    async function runPrediction(useDirect15 = false) {
+      const body = {
+        history_offset_pct: parseFloat(document.getElementById("in-drift").value),
+        discharge_jitter: parseFloat(document.getElementById("in-djitter").value),
+      };
+      SLIDER_SPECS.forEach((s) => {
+        body[s.key] = parseFloat(document.getElementById(`in-${s.key}`).value);
+      });
+      if (useDirect15) {
+        const directMap = {};
+        document.querySelectorAll(".feature-input").forEach((inp) => {
+          directMap[inp.dataset.fname] = parseFloat(inp.value);
+        });
+        body.direct_15 = directMap;
+        exactContext = { battery_id: null, window_index: null };
+      } else if (exactContext.battery_id !== null) {
+        body.battery_id = exactContext.battery_id;
+        body.window_index = exactContext.window_index;
+      }
+
+      const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+
+      document.getElementById("res-bilstm").textContent = data.rul_bilstm.toFixed(1);
+      document.getElementById("res-lgbm").textContent = `${data.rul_lgbm.toFixed(1)} cycles`;
+      document.getElementById("res-soh").textContent = `${data.soh_percent.toFixed(0)}%`;
+      document.getElementById("res-advice").textContent = data.advice;
+
+      const circ = 314.16;
+      const offset = circ * (1 - Math.max(0, Math.min(100, data.soh_percent)) / 100);
+      document.getElementById("ring-arc").setAttribute("stroke-dashoffset", offset.toFixed(1));
+
+      const statusEl = document.getElementById("res-status");
+      statusEl.textContent = data.status;
+      statusEl.className = `status-badge badge-${data.badge}`;
+
+      const actualBox = document.getElementById("actual-box");
+      if (data.used_exact_window && data.actual_rul !== null) {
+        actualBox.style.display = "block";
+        document.getElementById("res-actual").textContent = `${data.actual_rul.toFixed(1)} cycles`;
+        document.getElementById("pred-mode-sub").textContent = `Exact 8-cycle window from Unseen Battery ${exactContext.battery_id}`;
+      } else {
+        actualBox.style.display = "none";
+        document.getElementById("pred-mode-sub").textContent = useDirect15 ? "Custom 15-feature direct override" : "7 base sensors + trend -> 15 consensus features";
+      }
+
+      document.getElementById("ratio-vrange").textContent = `${data.derived_ratios.Voltage_Range_V} V`;
+      document.getElementById("ratio-dc").textContent = data.derived_ratios.Discharge_Charge_Ratio;
+
+      const maxSig = Math.max(...data.top_drivers.map((d) => d.weighted_signal), 1);
+      document.getElementById("local-drivers").innerHTML = data.top_drivers
+        .map((d) => {
+          const pct = Math.min(100, (d.weighted_signal / maxSig) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-head">
+                <span>${d.feature}</span>
+                <span>z = ${d.z_score >= 0 ? "+" : ""}${d.z_score} &bull; SHAP ${d.importance}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#0d9488,#0284c7)"></div></div>
+            </div>
+          `;
+        })
+        .join("");
+
+      render15FeaturesTable(data.active_15_features);
+    }
+
+    document.getElementById("predict-btn").addEventListener("click", () => runPrediction(false));
+    apply15Btn.addEventListener("click", () => runPrediction(true));
+
+    function renderLeaderboard(paradigm = "All") {
+      const rows = overviewData.leaderboard.filter((r) => paradigm === "All" || r.Paradigm === paradigm);
+      document.getElementById("lb-body").innerHTML = rows
+        .map((r) => {
+          const tagCls = r.Paradigm === "Deep Learning" ? "tag-dl" : r.Paradigm === "Hybrid ML+DL" ? "tag-hyb" : "tag-ml";
+          return `
+            <tr class="${r.Rank === 1 ? "rank-1" : ""}">
+              <td>#${r.Rank}</td>
+              <td><strong>${r["Model Name"]}</strong></td>
+              <td><span class="tag ${tagCls}">${r.Paradigm}</span></td>
+              <td>${Number(r.RMSE).toFixed(2)}</td>
+              <td>${Number(r["NRMSE (%)"]).toFixed(2)}%</td>
+              <td><strong>${Number(r["Accuracy (%)"]).toFixed(2)}%</strong></td>
+              <td>${Number(r.MAE).toFixed(2)}</td>
+              <td><strong>${Number(r.R2).toFixed(4)}</strong></td>
+              <td>${Number(r["Train Time (s)"]).toFixed(2)}s</td>
+              <td style="font-size:0.75rem;color:var(--muted)"><code>${r["Best Hyperparameters"]}</code></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      const maxR = Math.max(...overviewData.leaderboard.map((x) => x.RMSE), 1);
+      document.getElementById("lb-bars").innerHTML = overviewData.leaderboard
+        .map((r) => {
+          const col = r.Paradigm === "Deep Learning" ? "#ea580c" : (r.Paradigm === "Hybrid ML+DL" ? "#0d9488" : "#0284c7");
+          const w = (r.RMSE / maxR) * 100;
+          return `
+            <div class="bar-row" style="margin-bottom:0.42rem;">
+              <div class="bar-head">
+                <span>#${r.Rank} <strong>${r["Model Name"]}</strong> (${r.Paradigm})</span>
+                <span><strong>${Number(r.RMSE).toFixed(2)} cyc</strong> &bull; ${Number(r["Accuracy (%)"]).toFixed(2)}% Acc &bull; R&sup2; ${Number(r.R2).toFixed(4)}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${col}"></div></div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.querySelectorAll("#lb-filters .filter-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#lb-filters .filter-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        renderLeaderboard(b.dataset.p);
+      });
+    });
+
+    function renderShap() {
+      const items = overviewData.shap_importance;
+      const maxVal = Math.max(...items.map((x) => x["Mean |SHAP| (Cycles)"]), 1);
+      document.getElementById("shap-bars").innerHTML = items
+        .map((it, idx) => {
+          const val = Number(it["Mean |SHAP| (Cycles)"]);
+          const w = (val / maxVal) * 100;
+          return `
+            <div class="bar-row">
+              <div class="bar-head">
+                <span>${idx + 1}. <strong>${it.Feature}</strong></span>
+                <span><strong>${val.toFixed(2)} cycles</strong></span>
+              </div>
+              <div class="bar-track" style="height:10px">
+                <div class="bar-fill" style="width:${w}%;background:linear-gradient(90deg,#0d9488,#0284c7)"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function drawTraceSVG(trace, selectedIdx) {
+      const svg = document.getElementById("trace-svg");
+      const W = 940, H = 330, pad = { l: 55, r: 20, t: 20, b: 36 };
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      const n = trace.y_true.length;
+      const maxY = Math.max(...trace.y_true, ...trace.pred_bilstm, 1150);
+
+      const xOf = (i) => pad.l + (i / Math.max(n - 1, 1)) * pw;
+      const yOf = (y) => pad.t + (1 - y / maxY) * ph;
+      const poly = (arr) => arr.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
+
+      const gridLines = [0, 300, 600, 900, 1100]
+        .map((tick) => {
+          const yy = yOf(tick);
+          return `<line x1="${pad.l}" y1="${yy}" x2="${W - pad.r}" y2="${yy}" stroke="#e2e8f0" stroke-width="1"/>
+                  <text x="${pad.l - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#64748b">${tick}</text>`;
+        })
+        .join("");
+
+      const cx = xOf(selectedIdx);
+      svg.innerHTML = `
+        ${gridLines}
+        <text x="${pad.l + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="#475569">Test Cycle Progress (Unseen Battery ${trace.battery_id})</text>
+        <polyline fill="none" stroke="#0f172a" stroke-width="2.6" points="${poly(trace.y_true)}"/>
+        <polyline fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 4" points="${poly(trace.pred_lgbm)}"/>
+        <polyline fill="none" stroke="#0d9488" stroke-width="2.3" stroke-dasharray="7 4" points="${poly(trace.pred_bilstm)}"/>
+        <line x1="${cx}" y1="${pad.t}" x2="${cx}" y2="${pad.t + ph}" stroke="#0284c7" stroke-width="2"/>
+        <circle cx="${cx}" cy="${yOf(trace.y_true[selectedIdx])}" r="5.5" fill="#0f172a"/>
+        <circle cx="${cx}" cy="${yOf(trace.pred_bilstm[selectedIdx])}" r="5.5" fill="#0d9488"/>
+      `;
+    }
+
+    function updateScrubber(idx) {
+      if (!activeTrace) return;
+      const t = activeTrace.telemetry[idx];
+      document.getElementById("cycle-readout").textContent = `Cycle ${t.Cycle_Index} (Window #${idx + 1} / ${activeTrace.count})`;
+      document.getElementById("trk-actual").textContent = `${activeTrace.y_true[idx]} cyc`;
+      document.getElementById("trk-bilstm").textContent = `${activeTrace.pred_bilstm[idx]} cyc`;
+      document.getElementById("trk-lgbm").textContent = `${activeTrace.pred_lgbm[idx]} cyc`;
+      drawTraceSVG(activeTrace, idx);
+    }
+
+    async function loadBatteryTrace(bid) {
+      if (replayTimer) { clearInterval(replayTimer); replayTimer = null; document.getElementById("replay-btn").textContent = "\u25B6 Play Live Replay"; }
+      const res = await fetch(`/api/battery-trace/${bid}`);
+      activeTrace = await res.json();
+      document.getElementById("trace-rmse").textContent = activeTrace.rmse_bilstm;
+      document.getElementById("trace-lgb-rmse").textContent = activeTrace.rmse_lgbm;
+      const sc = document.getElementById("cycle-scrubber");
+      sc.max = activeTrace.count - 1;
+      const initIdx = Math.floor(activeTrace.count * 0.4);
+      sc.value = initIdx;
+      updateScrubber(initIdx);
+    }
+
+    // Hover tooltip on SVG
+    const traceSvg = document.getElementById("trace-svg");
+    const traceTip = document.getElementById("trace-tooltip");
+    traceSvg.addEventListener("mousemove", (e) => {
+      if (!activeTrace) return;
+      const rect = traceSvg.getBoundingClientRect();
+      const relX = ((e.clientX - rect.left) / rect.width) * 940;
+      const frac = Math.max(0, Math.min(1, (relX - 55) / (940 - 75)));
+      const idx = Math.round(frac * (activeTrace.count - 1));
+      const t = activeTrace.telemetry[idx];
+      traceTip.style.display = "block";
+      traceTip.style.left = `${Math.min(e.clientX - rect.left + 16, rect.width - 190)}px`;
+      traceTip.style.top = `${Math.max(e.clientY - rect.top - 50, 8)}px`;
+      traceTip.innerHTML = `<strong>Cycle ${t.Cycle_Index}</strong><br/>Actual: ${activeTrace.y_true[idx]} cyc<br/>Bi-LSTM: ${activeTrace.pred_bilstm[idx]} cyc<br/>LightGBM: ${activeTrace.pred_lgbm[idx]} cyc`;
+    });
+    traceSvg.addEventListener("mouseleave", () => { traceTip.style.display = "none"; });
+
+    document.getElementById("cycle-scrubber").addEventListener("input", (e) => {
+      updateScrubber(parseInt(e.target.value, 10));
+    });
+
+    // Live Replay button
+    document.getElementById("replay-btn").addEventListener("click", () => {
+      if (!activeTrace) return;
+      const btn = document.getElementById("replay-btn");
+      if (replayTimer) {
+        clearInterval(replayTimer);
+        replayTimer = null;
+        btn.textContent = "\u25B6 Play Live Replay";
+        return;
+      }
+      const sc = document.getElementById("cycle-scrubber");
+      let cur = parseInt(sc.value, 10);
+      if (cur >= activeTrace.count - 2) cur = 0;
+      btn.textContent = "\u23F8 Pause Replay";
+      replayTimer = setInterval(() => {
+        cur = Math.min(activeTrace.count - 1, cur + 8);
+        sc.value = cur;
+        updateScrubber(cur);
+        if (cur >= activeTrace.count - 1) {
+          clearInterval(replayTimer);
+          replayTimer = null;
+          btn.textContent = "\u25B6 Play Live Replay";
+        }
+      }, 60);
+    });
+
+    document.querySelectorAll("#tab-tracker .filter-btn[data-bat]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#tab-tracker .filter-btn[data-bat]").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        loadBatteryTrace(parseInt(b.dataset.bat, 10));
+      });
+    });
+
+    document.getElementById("load-cycle-btn").addEventListener("click", async () => {
+      if (!activeTrace) return;
+      const idx = parseInt(document.getElementById("cycle-scrubber").value, 10);
+      const t = activeTrace.telemetry[idx];
+      exactContext = { battery_id: activeTrace.battery_id, window_index: idx };
+      setSliders({
+        discharge_time: t["Discharge Time (s)"],
+        decrement_36_34: t["Decrement 3.6-3.4V (s)"],
+        max_voltage_dischar: t["Max. Voltage Dischar. (V)"],
+        min_voltage_charg: t["Min. Voltage Charg. (V)"],
+        time_at_415v: t["Time at 4.15V (s)"],
+        time_constant_current: t["Time constant current (s)"],
+        charging_time: t["Charging time (s)"],
+      });
+      document.querySelector('.tab-btn[data-tab="tab-predict"]').click();
+      await runPrediction(false);
+    });
+
+    async function init() {
+      const res = await fetch("/api/overview");
+      overviewData = await res.json();
+
+      const pWrap = document.getElementById("preset-buttons");
+      pWrap.innerHTML = overviewData.presets
+        .map((p, idx) => `<button class="preset-btn ${idx === 0 ? "active" : ""}" data-pid="${p.id}" title="${p.description}">${p.label}</button>`)
+        .join("");
+      pWrap.querySelectorAll(".preset-btn").forEach((b) => {
+        b.addEventListener("click", async () => {
+          pWrap.querySelectorAll(".preset-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          const found = overviewData.presets.find((p) => p.id === b.dataset.pid);
+          exactContext = { battery_id: null, window_index: null };
+          setSliders(found.sensors);
+          await runPrediction(false);
+        });
+      });
+
+      renderLeaderboard("All");
+      renderShap();
+      await runPrediction(false);
+      await loadBatteryTrace(9);
+    }
+
+    init();
+  </script>
+</body>
+</html>
