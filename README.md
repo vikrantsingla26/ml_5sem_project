@@ -1,5 +1,7 @@
 # EV Battery Predictive Maintenance & Remaining Useful Life (RUL) Prediction
 
+> **Live Interactive App:** https://vikrantsingla26-ml-5sem-project-streamlit-app-r9teau.streamlit.app/
+
 A clean, beginner-friendly, end-to-end Machine Learning, Deep Learning, and Hybrid AI pipeline that predicts how many charge/discharge cycles remain (**Remaining Useful Life — RUL**) before an Electric Vehicle (EV) lithium-ion battery reaches end-of-life.
 
 > **How to Read RMSE vs. Accuracy (%):**  
