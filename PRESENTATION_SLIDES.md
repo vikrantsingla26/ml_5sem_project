@@ -29,19 +29,22 @@
 ### Slide 5: Section Break (`05`)
 - **Solid black (`#111111`) section slide** with giant white `05` and Swiss red bar introducing modeling, tuning, and Top 5 results.
 
-### Slide 6: Modeling & Hyperparameter Tuning (`tuning & 15 models`)
-- `TimeSeriesSplit(n_splits=3)` CV (`GridSearchCV` / `RandomizedSearchCV`) across 5 Traditional ML & 5 Hybrid ML+DL models.
-- PyTorch `y_train` standardization + `ReduceLROnPlateau` + `EarlyStopping` across 5 DL architectures.
-- Metric clarification: `RMSE` is in **cycles (`0–1,113`)**, not `%` (`23.58` cycles = `2.13%` NRMSE = `97.87%` Accuracy).
+### Slide 6: Hyperparameter Tuning (`hyperparameter tuning (15 models)`)
+- **Traditional ML (`GridSearchCV` / `RandomizedSearchCV` + `TimeSeriesSplit(n_splits=3)`):**
+  - `Ridge`: `alpha [0.1, 1, 10, 50, 100]` $\to$ Best `100.0`.
+  - Trees (`RF, GBDT, XGBoost, LightGBM`): tuned `n_estimators [40–100]`, `max_depth [3–12]`, `learning_rate [0.05, 0.1]`, `min_samples_leaf [2, 5]` $\to$ `LightGBM` (`100`, `depth=4`, `lr=0.05`).
+- **PyTorch Deep Learning & Hybrids:**
+  - Tuned `hidden [32–128]`, `filters [32, 64]`, `lr [0.001, 0.002]`, `dropout=0.2` with `y_train` normalization, `ReduceLROnPlateau`, & `EarlyStopping`; `47-dim` Hybrid bottleneck models tuned via `TimeSeriesSplit(n_splits=3)`.
+- **Metric clarification:** `RMSE` is in **cycles (`0–1,113`)**, not `%` (`23.58` cycles = `2.13%` NRMSE = `97.87%` Accuracy).
 
 ### Slide 7: Top 5 Models Swiss Chart (`top five models`)
-| Rank | Model Name | Paradigm | RMSE (Cycles) | NRMSE (%) | Accuracy (%) | MAE | $R^2$ |
-|:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|
-| **#1** | **Bi-LSTM** *(Red Key Bar)* | Deep Learning | **23.58** | **2.13%** | **97.87%** | **18.17** | **0.9946** |
-| **#2** | **LSTM** | Deep Learning | 26.52 | 2.40% | 97.60% | 21.12 | 0.9931 |
-| **#3** | **GRU + LightGBM** | Hybrid ML+DL | 27.52 | 2.49% | 97.51% | 22.17 | 0.9926 |
-| **#4** | **CNN-LSTM + Ridge Meta** | Hybrid ML+DL | 29.29 | 2.65% | 97.35% | 22.98 | 0.9916 |
-| **#5** | **LightGBM** | Traditional ML | 30.04 | 2.72% | 97.28% | 24.55 | 0.9912 |
+| Rank | Model Name | Paradigm | RMSE (Cycles) | NRMSE (%) | Accuracy (%) | MAE | $R^2$ | Best Tuned Hyperparameters |
+|:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|:---|
+| **#1** | **Bi-LSTM** *(Red Key Bar)* | Deep Learning | **23.58** | **2.13%** | **97.87%** | **18.17** | **0.9946** | `hidden=32, dropout=0.2, lr=0.002` |
+| **#2** | **LSTM** | Deep Learning | 26.52 | 2.40% | 97.60% | 21.12 | 0.9931 | `hidden=64, dropout=0.2, lr=0.001` |
+| **#3** | **GRU + LightGBM** | Hybrid ML+DL | 27.52 | 2.49% | 97.51% | 22.17 | 0.9926 | `n_estimators=100, max_depth=4, lr=0.05` |
+| **#4** | **CNN-LSTM + Ridge Meta** | Hybrid ML+DL | 29.29 | 2.65% | 97.35% | 22.98 | 0.9916 | `alpha=10.0` |
+| **#5** | **LightGBM** | Traditional ML | 30.04 | 2.72% | 97.28% | 24.55 | 0.9912 | `n_estimators=100, max_depth=4, lr=0.05` |
 
 ### Slide 8: Champion Deep Dive (`champion: bi-lstm`)
 - **`97.87%` Accuracy**, **$R^2 = 0.9946$**, `RMSE = 23.58 cycles`, `MAE = 18.17 cycles` (`hidden=32, dropout=0.2, lr=0.002`, `14.43s`).
